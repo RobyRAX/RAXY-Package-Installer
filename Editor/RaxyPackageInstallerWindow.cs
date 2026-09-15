@@ -14,8 +14,9 @@ namespace RAXY.PackageInstaller.Editor
         {
             RaxyWithManualDependencies("com.raxy.animation", "RAXY Animation", "https://github.com/RobyRAX/RAXY-Animation.git", new[] { "com.cysharp.unitask", "com.raxy.core", "com.raxy.utility", "com.unity.addressables" }, new[] { "com.kybernetik.animancer" }),
             Raxy("com.raxy.core", "RAXY Core", "https://github.com/RobyRAX/RAXY-Core.git", "com.cysharp.unitask", "com.raxy.utility", "com.unity.addressables"),
-            RaxyWithManualDependencies("com.raxy.dialogue", "RAXY Dialogue System", "https://github.com/RobyRAX/RAXY-Dialogue.git", new[] { "com.raxy.event", "com.raxy.ui", "com.raxy.utility", "com.raxy.utility.localization", "com.cysharp.unitask", "com.unity.addressables", "com.unity.timeline", "com.unity.ugui" }, new[] { "com.demigiant.dotween" }),
+            RaxyDeprecatedWithManualDependencies("com.raxy.dialogue", "RAXY Dialogue System", "https://github.com/RobyRAX/RAXY-Dialogue.git", "RAXY Narrative", new[] { "com.raxy.event", "com.raxy.ui", "com.raxy.utility", "com.raxy.utility.localization", "com.cysharp.unitask", "com.unity.addressables", "com.unity.timeline", "com.unity.ugui" }, new[] { "com.demigiant.dotween" }),
             Raxy("com.raxy.event", "RAXY Event System", "https://github.com/RobyRAX/RAXY-Event.git"),
+            Raxy("com.raxy.eventsequence", "RAXY Event Sequence", "https://github.com/RobyRAX/RAXY-EventSequence.git"),
             Raxy("com.raxy.inputsystem", "RAXY Input System", "https://github.com/RobyRAX/RAXY-InputSystem.git", "com.raxy.event", "com.raxy.utility", "com.unity.inputsystem"),
             Raxy("com.raxy.interaction", "RAXY Interaction System", "https://github.com/RobyRAX/RAXY-Interaction.git"),
             Raxy("com.raxy.inventory", "RAXY Inventory System", "https://github.com/RobyRAX/RAXY-Inventory.git", "com.raxy.core", "com.raxy.utility.localization", "com.cysharp.unitask"),
@@ -24,8 +25,10 @@ namespace RAXY.PackageInstaller.Editor
             RaxyWithManualDependencies("com.raxy.narrative", "RAXY Narrative", "https://github.com/RobyRAX/RAXY-Narrative.git", new[] { "com.raxy.event", "com.raxy.ui", "com.raxy.utility", "com.raxy.utility.localization", "com.raxy.core", "com.cysharp.unitask", "com.unity.addressables", "com.unity.timeline", "com.unity.ugui", "com.unity.cinemachine" }, new[] { "com.demigiant.dotween" }),
             Raxy("com.raxy.notification", "RAXY Notification System", "https://github.com/RobyRAX/RAXY-Notification.git", "com.raxy.core", "com.raxy.utility", "com.unity.ugui"),
             Raxy("com.raxy.pooling", "RAXY Pooling", "https://github.com/RobyRAX/RAXY-Pooling.git", "com.raxy.core", "com.raxy.utility", "com.unity.addressables"),
-            Raxy("com.raxy.quest", "RAXY Quest System", "https://github.com/RobyRAX/RAXY-Quest.git", "com.raxy.inventory", "com.raxy.utility", "com.raxy.utility.localization", "com.cysharp.unitask"),
+            RaxyDeprecated("com.raxy.quest", "RAXY Quest System", "https://github.com/RobyRAX/RAXY-Quest.git", "RAXY Quest 2", "com.raxy.inventory", "com.raxy.utility", "com.raxy.utility.localization", "com.cysharp.unitask"),
             Raxy("com.raxy.quest2", "RAXY Quest 2", "https://github.com/RobyRAX/RAXY-Quest-V2.git", "com.raxy.event", "com.raxy.utility.localization", "com.cysharp.unitask"),
+            Raxy("com.raxy.savesystem", "RAXY Save System", "https://github.com/RobyRAX/RAXY-SaveSystem.git", "com.raxy.core", "com.raxy.utility", "com.unity.nuget.newtonsoft-json"),
+            Raxy("com.raxy.stat", "RAXY Stat System", "https://github.com/RobyRAX/RAXY-Stat.git", "com.raxy.core", "com.raxy.utility", "com.raxy.utility.localization"),
             Raxy("com.raxy.statemachine", "RAXY State Machine", "https://github.com/RobyRAX/RAXY-StateMachine.git", "com.cysharp.unitask"),
             Raxy("com.raxy.ui", "RAXY UI", "https://github.com/RobyRAX/RAXY-UI.git", "com.unity.ugui"),
             Raxy("com.raxy.utility", "RAXY Utility", "https://github.com/RobyRAX/RAXY-Utility.git", "com.unity.nuget.newtonsoft-json"),
@@ -136,8 +139,23 @@ namespace RAXY.PackageInstaller.Editor
                 {
                     using (new EditorGUILayout.VerticalScope())
                     {
-                        EditorGUILayout.LabelField(package.DisplayName, EditorStyles.boldLabel);
+                        using (new EditorGUILayout.HorizontalScope())
+                        {
+                            EditorGUILayout.LabelField(package.DisplayName, EditorStyles.boldLabel);
+
+                            if (package.IsDeprecated)
+                            {
+                                var previousColor = GUI.contentColor;
+                                GUI.contentColor = new Color(0.85f, 0.55f, 0.15f);
+                                GUILayout.Label("Deprecated", EditorStyles.miniBoldLabel, GUILayout.Width(72f));
+                                GUI.contentColor = previousColor;
+                            }
+                        }
+
                         EditorGUILayout.LabelField(package.Id, EditorStyles.miniLabel);
+
+                        if (package.IsDeprecated && !string.IsNullOrWhiteSpace(package.ReplacedByDisplayName))
+                            EditorGUILayout.LabelField($"Replaced by {package.ReplacedByDisplayName}", EditorStyles.miniLabel);
                     }
 
                     GUILayout.FlexibleSpace();
@@ -483,9 +501,19 @@ namespace RAXY.PackageInstaller.Editor
             return new PackageDefinition(id, displayName, gitUrl, true, dependencyIds, Array.Empty<string>());
         }
 
+        private static PackageDefinition RaxyDeprecated(string id, string displayName, string gitUrl, string replacedByDisplayName, params string[] dependencyIds)
+        {
+            return new PackageDefinition(id, displayName, gitUrl, true, dependencyIds, Array.Empty<string>(), true, replacedByDisplayName);
+        }
+
         private static PackageDefinition RaxyWithManualDependencies(string id, string displayName, string gitUrl, string[] dependencyIds, string[] manualDependencyIds)
         {
             return new PackageDefinition(id, displayName, gitUrl, true, dependencyIds, manualDependencyIds);
+        }
+
+        private static PackageDefinition RaxyDeprecatedWithManualDependencies(string id, string displayName, string gitUrl, string replacedByDisplayName, string[] dependencyIds, string[] manualDependencyIds)
+        {
+            return new PackageDefinition(id, displayName, gitUrl, true, dependencyIds, manualDependencyIds, true, replacedByDisplayName);
         }
 
         private static PackageDefinition External(string id, string displayName, string installSource, params string[] dependencyIds)
@@ -495,7 +523,15 @@ namespace RAXY.PackageInstaller.Editor
 
         private sealed class PackageDefinition
         {
-            public PackageDefinition(string id, string displayName, string installSource, bool isVisible, string[] dependencyIds, string[] manualDependencyIds)
+            public PackageDefinition(
+                string id,
+                string displayName,
+                string installSource,
+                bool isVisible,
+                string[] dependencyIds,
+                string[] manualDependencyIds,
+                bool isDeprecated = false,
+                string replacedByDisplayName = null)
             {
                 Id = id;
                 DisplayName = displayName;
@@ -503,6 +539,8 @@ namespace RAXY.PackageInstaller.Editor
                 IsVisible = isVisible;
                 DependencyIds = dependencyIds ?? Array.Empty<string>();
                 ManualDependencyIds = manualDependencyIds ?? Array.Empty<string>();
+                IsDeprecated = isDeprecated;
+                ReplacedByDisplayName = replacedByDisplayName ?? string.Empty;
             }
 
             public string Id { get; }
@@ -511,6 +549,8 @@ namespace RAXY.PackageInstaller.Editor
             public bool IsVisible { get; }
             public string[] DependencyIds { get; }
             public string[] ManualDependencyIds { get; }
+            public bool IsDeprecated { get; }
+            public string ReplacedByDisplayName { get; }
         }
     }
 }

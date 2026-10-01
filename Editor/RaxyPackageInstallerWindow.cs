@@ -23,7 +23,8 @@ namespace RAXY.PackageInstaller.Editor
             Raxy("com.raxy.loot", "RAXY Loot System", "https://github.com/RobyRAX/RAXY-Loot.git", "com.raxy.core", "com.raxy.inventory", "com.raxy.utility"),
             Raxy("com.raxy.movement", "RAXY Movement", "https://github.com/RobyRAX/RAXY-Movement.git", "com.raxy.utility", "com.cysharp.unitask"),
             RaxyWithManualDependencies("com.raxy.narrative", "RAXY Narrative", "https://github.com/RobyRAX/RAXY-Narrative.git", new[] { "com.raxy.event", "com.raxy.ui", "com.raxy.utility", "com.raxy.utility.localization", "com.raxy.core", "com.cysharp.unitask", "com.unity.addressables", "com.unity.timeline", "com.unity.ugui", "com.unity.cinemachine" }, new[] { "com.demigiant.dotween" }),
-            Raxy("com.raxy.notification", "RAXY Notification System", "https://github.com/RobyRAX/RAXY-Notification.git", "com.raxy.core", "com.raxy.utility", "com.unity.ugui"),
+            RaxyDeprecated("com.raxy.notification", "RAXY Notification System", "https://github.com/RobyRAX/RAXY-Notification.git", "RAXY Notification 2", "com.raxy.core", "com.raxy.utility", "com.unity.ugui"),
+            Raxy("com.raxy.notification2", "RAXY Notification 2", "https://github.com/RobyRAX/RAXY-Notification-V2.git", "com.raxy.utility", "com.unity.ugui"),
             Raxy("com.raxy.pooling", "RAXY Pooling", "https://github.com/RobyRAX/RAXY-Pooling.git", "com.raxy.core", "com.raxy.utility", "com.unity.addressables"),
             RaxyDeprecated("com.raxy.quest", "RAXY Quest System", "https://github.com/RobyRAX/RAXY-Quest.git", "RAXY Quest 2", "com.raxy.inventory", "com.raxy.utility", "com.raxy.utility.localization", "com.cysharp.unitask"),
             Raxy("com.raxy.quest2", "RAXY Quest 2", "https://github.com/RobyRAX/RAXY-Quest-V2.git", "com.raxy.event", "com.raxy.utility.localization", "com.cysharp.unitask"),
@@ -101,7 +102,7 @@ namespace RAXY.PackageInstaller.Editor
                         RefreshInstalledPackages();
 
                     if (GUILayout.Button("Install All", EditorStyles.toolbarButton, GUILayout.Width(82f)))
-                        StartInstall(Packages.Where(package => package.IsVisible).Select(package => package.Id));
+                        StartInstall(Packages.Where(package => package.IsVisible && !package.IsDeprecated).Select(package => package.Id));
 
                     if (GUILayout.Button("Update All", EditorStyles.toolbarButton, GUILayout.Width(82f)))
                         StartUpdateAll();
@@ -165,9 +166,9 @@ namespace RAXY.PackageInstaller.Editor
 
                     GUILayout.Label(status, GUILayout.Width(92f));
 
-                    using (new EditorGUI.DisabledScope(IsBusy || isInstalled))
+                    using (new EditorGUI.DisabledScope(IsBusy || isInstalled || package.IsDeprecated))
                     {
-                        if (GUILayout.Button(isInstalled ? "Installed" : "Install", GUILayout.Width(82f)))
+                        if (GUILayout.Button(package.IsDeprecated ? "Deprecated" : isInstalled ? "Installed" : "Install", GUILayout.Width(92f)))
                             StartInstall(new[] { package.Id });
                     }
                 }
@@ -187,6 +188,9 @@ namespace RAXY.PackageInstaller.Editor
 
             if (_installQueue.Any(queuedPackage => queuedPackage.Id == package.Id))
                 return _isUpdateMode ? "Update Queued" : "Queued";
+
+            if (package.IsDeprecated)
+                return "Deprecated";
 
             return isInstalled ? "Installed" : "Not Installed";
         }

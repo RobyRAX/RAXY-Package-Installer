@@ -27,7 +27,7 @@ namespace RAXY.PackageInstaller.Editor
             Raxy("com.raxy.notification2", "RAXY Notification 2", "https://github.com/RobyRAX/RAXY-Notification-V2.git", "com.raxy.utility", "com.unity.ugui"),
             Raxy("com.raxy.pooling", "RAXY Pooling", "https://github.com/RobyRAX/RAXY-Pooling.git", "com.raxy.core", "com.raxy.utility", "com.unity.addressables"),
             RaxyDeprecated("com.raxy.quest", "RAXY Quest System", "https://github.com/RobyRAX/RAXY-Quest.git", "RAXY Quest 2", "com.raxy.inventory", "com.raxy.utility", "com.raxy.utility.localization", "com.cysharp.unitask"),
-            Raxy("com.raxy.quest2", "RAXY Quest 2", "https://github.com/RobyRAX/RAXY-Quest-V2.git", "com.raxy.sequence", "com.raxy.event", "com.raxy.utility.localization", "com.cysharp.unitask"),
+            Raxy("com.raxy.quest2", "RAXY Quest 2", "https://github.com/RobyRAX/RAXY-Quest-V2.git", "com.raxy.inventory", "com.raxy.sequence", "com.raxy.event", "com.raxy.utility.localization", "com.cysharp.unitask"),
             Raxy("com.raxy.sequence", "RAXY Sequence", "https://github.com/RobyRAX/RAXY-Sequence.git", "com.cysharp.unitask"),
             Raxy("com.raxy.savesystem", "RAXY Save System", "https://github.com/RobyRAX/RAXY-SaveSystem.git", "com.raxy.core", "com.raxy.utility", "com.unity.nuget.newtonsoft-json"),
             Raxy("com.raxy.stat", "RAXY Stat System", "https://github.com/RobyRAX/RAXY-Stat.git", "com.raxy.core", "com.raxy.utility", "com.raxy.utility.localization"),
